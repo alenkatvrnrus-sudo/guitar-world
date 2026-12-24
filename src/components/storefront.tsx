@@ -32,6 +32,6 @@ export default function Storefront() {
 }
 function ProductCard({p,favorite,compared,onFav,onCompare,onAdd}:{p:Product;favorite:boolean;compared:boolean;onFav:()=>void;onCompare:()=>void;onAdd:()=>void}) {
  return <article className="product-card"><div className="product-visual"><span className="demo-tag">DEMO LISTING</span>
-     <GuitarPhoto brand={p.brand} model={p.model} />
+     <GuitarPhoto brand={p.brand} model={p.model} finish={p.finish} category={p.category} />
      <div className="card-actions"><button aria-label="Add to favorites" className={favorite?"selected":""} onClick={onFav}><Heart size={17}/></button><button aria-label="Add to compare" className={compared?"selected":""} onClick={onCompare}><GitCompareArrows size={17}/></button></div></div><div className="product-info"><div className="product-brand">{p.brand}</div><Link href={`/product/${p.id}`} className="product-name">{p.model}</Link><div className="product-meta">{p.category} <span>·</span> {p.finish}</div><div className="product-bottom"><strong>{money(p.price)}</strong><button className="add-btn" onClick={onAdd}>ADD <ShoppingBag size={14}/></button></div></div></article>;
 }
