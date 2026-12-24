@@ -15,14 +15,15 @@ export function GuitarPhoto({
     category?: string;
     large?: boolean;
 }) {
-    const [c1, c2] = (finish && COLORS[finish]) || ["#991b1b", "#ef4444"];
+    const [c1, c2] = (finish && COLORS[finish]) || ["#0f5e63", "#1b8a8f"];
     const key = detectShape(brand, model, category);
     const spec = SHAPES[key] || SHAPES.strat;
     const gid = `g-${brand}-${model}-${large ? "lg" : "sm"}`.replace(/[^a-zA-Z0-9]/g, "");
     const isLight = /white|blonde|natural|butterscotch|seafoam|sonic|yellow/i.test(finish || "");
-    const pgFill = key === "jaguar" || key === "mustang" ? "#6b1d18" : isLight ? "#18181b" : "#f4f4f5";
+    const pgFill = key === "sg" ? "#141416" : key === "jaguar" || key === "mustang" ? "#6b1d18" : isLight ? "#18181b" : "#f4f4f5";
     const isBass = key === "bass";
     const isWarlock = key === "warlock";
+    const isSG = key === "sg";
 
     const h = React.createElement;
     const neckStart = 156;
@@ -35,7 +36,7 @@ export function GuitarPhoto({
             { key: "defs" },
             h(
                 "radialGradient",
-                { id: gid, cx: "35%", cy: "45%", r: "68%" },
+                { id: gid, cx: "36%", cy: "44%", r: "68%" },
                 h("stop", { offset: "0%", stopColor: c2 }),
                 h("stop", { offset: "100%", stopColor: c1 })
             )
@@ -44,10 +45,46 @@ export function GuitarPhoto({
             key: "body",
             d: spec.body,
             fill: `url(#${gid})`,
-            stroke: spec.hole ? "#e5c185" : "rgba(255,255,255,0.26)",
+            stroke: spec.hole ? "#e5c185" : "rgba(255,255,255,0.28)",
             strokeWidth: spec.hole ? "2" : "1.5",
         }),
     ];
+
+    if (isSG) {
+        children.push(
+            h("rect", { key: "sg-strap", x: "31", y: "75", width: "4", height: "6", rx: "1", fill: "#d4d4d8" }),
+            h("path", {
+                key: "sg-bevel",
+                d: "M 64 26 C 32 26, 30 130, 64 130 C 90 130, 104 112, 126 112 C 146 112, 158 118, 170 112",
+                fill: "none",
+                stroke: "rgba(255,255,255,0.16)",
+                strokeWidth: "2",
+            }),
+            h("circle", { key: "sg-jack", cx: "48", cy: "104", r: "2.5", fill: "#d4d4d8", stroke: "#18181b", strokeWidth: "1" }),
+            h("circle", { key: "sg-sw", cx: "88", cy: "112", r: "4.2", fill: "#18181b", stroke: "#d4d4d8", strokeWidth: "1" }),
+            h("circle", { key: "sg-swc", cx: "88", cy: "112", r: "1.6", fill: "#f4f4f5" })
+        );
+        Array.of([56, 100], [72, 104], [54, 118], [70, 122]).forEach((pt, idx) => {
+            children.push(
+                h("circle", {
+                    key: "sg-k-" + idx,
+                    cx: String(pt[0]),
+                    cy: String(pt[1]),
+                    r: "4.2",
+                    fill: "#18181b",
+                    stroke: "#d4d4d8",
+                    strokeWidth: "1.1",
+                }),
+                h("circle", {
+                    key: "sg-kc-" + idx,
+                    cx: String(pt[0]),
+                    cy: String(pt[1]),
+                    r: "2",
+                    fill: "#a1a1aa",
+                })
+            );
+        });
+    }
 
     if (isWarlock) {
         children.push(
@@ -70,7 +107,16 @@ export function GuitarPhoto({
     }
 
     if (spec.pg) {
-        children.push(h("path", { key: "pg", d: spec.pg, fill: pgFill, opacity: "0.9" }));
+        children.push(
+            h("path", {
+                key: "pg",
+                d: spec.pg,
+                fill: pgFill,
+                stroke: isSG ? "#e4e4e7" : "none",
+                strokeWidth: isSG ? "1.1" : "0",
+                opacity: "0.95",
+            })
+        );
     }
 
     if (key === "es335") {
@@ -96,12 +142,11 @@ export function GuitarPhoto({
             height: isBass ? "14" : "12",
             rx: "1.5",
             fill: "#4a2e1b",
-            stroke: "#26160c",
-            strokeWidth: "0.8",
+            stroke: isSG ? "#e4e4e7" : "#26160c",
+            strokeWidth: isSG ? "0.7" : "0.8",
         })
     );
-
-    const fretCount = isBass ? 20 : 24;
+    const fretCount = isBass ? 20 : 22;
     for (let i = 1; i <= fretCount; i++) {
         const fx = (neckStart + (neckLen * i) / (fretCount + 1)).toFixed(1);
         children.push(
@@ -150,7 +195,6 @@ export function GuitarPhoto({
                 h("ellipse", { key: "wbk-" + i, cx: String(tx), cy: "98", rx: "3.2", ry: "2", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.7" })
             );
         });
-
         children.push(
             h("path", {
                 key: "head-widow",
@@ -158,11 +202,32 @@ export function GuitarPhoto({
                 fill: "#141416",
                 stroke: "#dc2626",
                 strokeWidth: "1.1",
+            })
+        );
+    } else if (isSG || key === "lespaul" || key === "es335") {
+        Array.of(12, 23, 34).forEach((offset, i) => {
+            const tx = headStart + offset;
+            children.push(
+                h("rect", { key: "gts-" + i, x: String(tx - 1), y: "58", width: "2", height: "7", fill: "#d4d4d8" }),
+                h("ellipse", { key: "gtk-" + i, cx: String(tx), cy: "57", rx: "3.4", ry: "2.1", fill: "#f4f4f5", stroke: "#71717a", strokeWidth: "0.7" }),
+                h("rect", { key: "gbs-" + i, x: String(tx - 1), y: "91", width: "2", height: "7", fill: "#d4d4d8" }),
+                h("ellipse", { key: "gbk-" + i, cx: String(tx), cy: "99", rx: "3.4", ry: "2.1", fill: "#f4f4f5", stroke: "#71717a", strokeWidth: "0.7" })
+            );
+        });
+        children.push(
+            h("path", {
+                key: "head-gibson",
+                d: `M ${headStart} 71 L ${headStart + 8} 63 L ${headStart + 42} 62 C ${headStart + 45} 68, ${headStart + 42} 74, ${headStart + 40} 78 C ${headStart + 42} 82, ${headStart + 45} 88, ${headStart + 42} 94 L ${headStart + 8} 93 L ${headStart} 85 Z`,
+                fill: "#141416",
+                stroke: "rgba(255,255,255,0.25)",
+                strokeWidth: "0.9",
             }),
             h("path", {
-                key: "truss",
-                d: `M ${headStart + 2} 75 L ${headStart + 13} 78 L ${headStart + 2} 81 Z`,
+                key: "truss-bell",
+                d: `M ${headStart + 2} 74 C ${headStart + 8} 74, ${headStart + 11} 76, ${headStart + 14} 78 C ${headStart + 11} 80, ${headStart + 8} 82, ${headStart + 2} 82 Z`,
                 fill: "#27272a",
+                stroke: "#a1a1aa",
+                strokeWidth: "0.5",
             })
         );
     } else {
@@ -188,32 +253,31 @@ export function GuitarPhoto({
 
     if (!spec.hole) {
         children.push(
-            h("rect", { key: "br", x: "83", y: "59", width: "9", height: "38", rx: "1.5", fill: isWarlock ? "#18181b" : "#d4d4d8", stroke: "#71717a", strokeWidth: "0.8" }),
-            h("rect", { key: "p1", x: "108", y: "60", width: "12", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" }),
-            h("rect", { key: "p2", x: "134", y: "60", width: "12", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" })
+            h("rect", { key: "br", x: "86", y: "59", width: "7", height: "38", rx: "2.5", fill: isWarlock ? "#18181b" : "#e4e4e7", stroke: "#71717a", strokeWidth: "0.8" }),
+            h("rect", { key: "p1", x: "105", y: "58", width: "14", height: "40", rx: "2", fill: "#141416", stroke: "#71717a", strokeWidth: "0.9" }),
+            h("rect", { key: "p2", x: "136", y: "58", width: "14", height: "40", rx: "2", fill: "#141416", stroke: "#71717a", strokeWidth: "0.9" })
         );
         for (let s = 0; s < 6; s++) {
-            const py = (64 + s * 5.6).toFixed(1);
+            const py = (63 + s * 6).toFixed(1);
             children.push(
-                h("circle", { key: "pa-" + s, cx: "112", cy: py, r: "1", fill: "#d4d4d8" }),
-                h("circle", { key: "pb-" + s, cx: "116", cy: py, r: "1", fill: "#d4d4d8" }),
-                h("circle", { key: "pc-" + s, cx: "138", cy: py, r: "1", fill: "#d4d4d8" }),
-                h("circle", { key: "pd-" + s, cx: "142", cy: py, r: "1", fill: "#d4d4d8" })
+                h("circle", { key: "p90a-" + s, cx: "112", cy: py, r: "1.1", fill: "#d4d4d8" }),
+                h("circle", { key: "p90b-" + s, cx: "143", cy: py, r: "1.1", fill: "#d4d4d8" })
             );
         }
     }
 
+    const is3x3 = isWarlock || isSG || key === "lespaul" || key === "es335";
     const stringCount = isBass ? 4 : 6;
     for (let s = 0; s < stringCount; s++) {
         const sy = ((isBass ? 73.5 : 73.2) + s * (isBass ? 3 : 1.9)).toFixed(1);
-        const endX = (isWarlock ? headStart + 10 + (s % 3) * 11 : headStart + 7 + s * (isBass ? 9 : 6.2)).toFixed(1);
-        const endY = (isWarlock ? (s < 3 ? 63 : 93) : 67 - s * 0.9).toFixed(1);
+        const endX = (is3x3 ? headStart + 12 + (s % 3) * 11 : headStart + 7 + s * (isBass ? 9 : 6.2)).toFixed(1);
+        const endY = (is3x3 ? (s < 3 ? 64 : 92) : 67 - s * 0.9).toFixed(1);
         children.push(
             h("polyline", {
                 key: "str-" + s,
-                points: `87,${sy} ${headStart},${sy} ${endX},${endY}`,
+                points: `89,${sy} ${headStart},${sy} ${endX},${endY}`,
                 fill: "none",
-                stroke: "rgba(244,244,245,0.62)",
+                stroke: "rgba(244,244,245,0.65)",
                 strokeWidth: s < 3 ? "0.85" : "0.6",
             })
         );
