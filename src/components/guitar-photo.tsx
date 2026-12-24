@@ -124,16 +124,18 @@ export function GuitarPhoto({
                                 model,
                                 finish,
                                 category,
+                                large = false,
                             }: {
     brand: string;
     model: string;
     finish?: string;
     category?: string;
+    large?: boolean;
 }) {
     const [c1, c2] = (finish && COLORS[finish]) || ["#991b1b", "#ef4444"];
     const key = detectShape(brand, model, category);
     const spec = SHAPES[key] || SHAPES.strat;
-    const gid = `g-${brand}-${model}`.replace(/[^a-zA-Z0-9]/g, "");
+    const gid = `g-${brand}-${model}-${large ? "lg" : "sm"}`.replace(/[^a-zA-Z0-9]/g, "");
     const isLight = /white|blonde|natural|butterscotch|seafoam|sonic|yellow/i.test(finish || "");
     const pgFill = key === "jaguar" || key === "mustang" ? "#6b1d18" : isLight ? "#18181b" : "#f4f4f5";
     const isBass = key === "bass";
@@ -185,7 +187,6 @@ export function GuitarPhoto({
         );
     }
 
-    // Гриф и голова грифа
     children.push(
         h("rect", {
             key: "neck",
@@ -203,7 +204,6 @@ export function GuitarPhoto({
         })
     );
 
-    // Бридж и звукосниматели
     if (!spec.hole) {
         children.push(
             h("rect", { key: "br", x: "84", y: "59", width: "10", height: "38", rx: "2", fill: "#d4d4d8" }),
@@ -212,7 +212,6 @@ export function GuitarPhoto({
         );
     }
 
-    // Струны
     const endX = isBass ? "404" : "386";
     [75, 78, 81].forEach((y, idx) => {
         children.push(
@@ -237,7 +236,7 @@ export function GuitarPhoto({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "14px",
+                padding: large ? "24px" : "14px",
                 position: "relative",
                 zIndex: 2,
             },
@@ -249,8 +248,8 @@ export function GuitarPhoto({
                 style: {
                     width: "100%",
                     height: "100%",
-                    maxHeight: "136px",
-                    filter: "drop-shadow(0 10px 16px rgba(0,0,0,0.75))",
+                    maxHeight: large ? "340px" : "136px",
+                    filter: "drop-shadow(0 14px 24px rgba(0,0,0,0.8))",
                 },
             },
             ...children
