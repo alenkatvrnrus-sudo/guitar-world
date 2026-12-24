@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag, Search, GitCompareArrows, Guitar, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { products, money, type Product } from "@/lib/products";
+import { GuitarPhoto } from "@/components/guitar-photo";
+
 
 function read(key:string):string[] { if(typeof window==="undefined") return []; try { return JSON.parse(localStorage.getItem(key)||"[]"); } catch { return []; } }
 export default function Storefront() {
@@ -29,5 +31,7 @@ export default function Storefront() {
   </main>;
 }
 function ProductCard({p,favorite,compared,onFav,onCompare,onAdd}:{p:Product;favorite:boolean;compared:boolean;onFav:()=>void;onCompare:()=>void;onAdd:()=>void}) {
- return <article className="product-card"><div className="product-visual"><span className="demo-tag">DEMO LISTING</span><div className="guitar-silhouette"><Guitar size={104} strokeWidth={1.05}/></div><div className="card-actions"><button aria-label="Add to favorites" className={favorite?"selected":""} onClick={onFav}><Heart size={17}/></button><button aria-label="Add to compare" className={compared?"selected":""} onClick={onCompare}><GitCompareArrows size={17}/></button></div></div><div className="product-info"><div className="product-brand">{p.brand}</div><Link href={`/product/${p.id}`} className="product-name">{p.model}</Link><div className="product-meta">{p.category} <span>·</span> {p.finish}</div><div className="product-bottom"><strong>{money(p.price)}</strong><button className="add-btn" onClick={onAdd}>ADD <ShoppingBag size={14}/></button></div></div></article>;
+ return <article className="product-card"><div className="product-visual"><span className="demo-tag">DEMO LISTING</span>
+     <GuitarPhoto brand={p.brand} model={p.model} />
+     <div className="card-actions"><button aria-label="Add to favorites" className={favorite?"selected":""} onClick={onFav}><Heart size={17}/></button><button aria-label="Add to compare" className={compared?"selected":""} onClick={onCompare}><GitCompareArrows size={17}/></button></div></div><div className="product-info"><div className="product-brand">{p.brand}</div><Link href={`/product/${p.id}`} className="product-name">{p.model}</Link><div className="product-meta">{p.category} <span>·</span> {p.finish}</div><div className="product-bottom"><strong>{money(p.price)}</strong><button className="add-btn" onClick={onAdd}>ADD <ShoppingBag size={14}/></button></div></div></article>;
 }
