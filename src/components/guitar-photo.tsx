@@ -3,28 +3,30 @@ import { useEffect, useState } from "react";
 import { Guitar } from "lucide-react";
 
 const cache: Record<string, string | null> = {};
+const usedUrls = new Set<string>();
 
 export function GuitarPhoto({ brand, model }: { brand: string; model: string }) {
     const [src, setSrc] = useState<string | null>(null);
 
     useEffect(() => {
-        const query = `${brand} ${model} electric acoustic bass guitar`;
+        const key = `${brand} ${model}`;
 
-        if (query in cache) {
-            setSrc(cache[query]);
+        if (key in cache) {
+            setSrc(cache[key]);
             return;
         }
 
         let active = true;
-        const base = ["https://", "en.", "wikipedia.org"].join("");
+        const base = ["https://", "commons.", "wikimedia.org"].join("");
         const url = new URL("/w/api.php", base);
         url.searchParams.set("action", "query");
         url.searchParams.set("generator", "search");
-        url.searchParams.set("gsrsearch", `${brand} ${model}`);
-        url.searchParams.set("gsrlimit", "5");
-        url.searchParams.set("prop", "pageimages");
-        url.searchParams.set("piprop", "original|thumbnail");
-        url.searchParams.set("pithumbsize", "800");
+        url.searchParams.set("gsrnamespace", "6");
+        url.searchParams.set("gsrsearch", `filetype:bitmap ${brand} ${model}`);
+        url.searchParams.set("gsrlimit", "8");
+        url.searchParams.set("prop", "imageinfo");
+        url.searchParams.set("iiprop", "url|size");
+        url.searchParams.set("iiurlwidth", "600");
         url.searchParams.set("format", "json");
         url.searchParams.set("origin", "*");
 
@@ -35,30 +37,37 @@ export function GuitarPhoto({ brand, model }: { brand: string; model: string }) 
                 const pages = data?.query?.pages
                     ? (Object.values(data.query.pages) as Array<{
                         index?: number;
-                        thumbnail?: { source?: string; width?: number; height?: number };
-                        original?: { source?: string };
+                        title?: string;
+                        imageinfo?: Array<{
+                            thumburl?: string;
+                            url?: string;
+                            width?: number;
+                            height?: number;
+                        }>;
                     }>)
                     : [];
 
                 pages.sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
 
-                const valid = pages.find((p) => {
-                    const link = (p.original?.source || p.thumbnail?.source || "").toLowerCase();
-                    return (
-                        link &&
-                        !link.endsWith(".svg") &&
-                        !link.includes("logo") &&
-                        !link.includes("headstock")
-                    );
+                const badWords = ["headstock", "logo", "serial", "pickup", "bridge", "tuner", "case", "box", "amp", "pedal", "concert", "live", "playing"];
+
+                const pick = pages.find((p) => {
+                    const title = (p.title || "").toLowerCase();
+                    const info = p.imageinfo?.[0];
+                    const link = info?.thumburl || info?.url || "";
+                    if (!link || usedUrls.has(link)) return false;
+                    if (badWords.some((w) => title.includes(w))) return false;
+                    return true;
                 });
 
-                const found = valid?.thumbnail?.source || valid?.original?.source || null;
-                cache[query] = found;
-                setSrc(found);
+                const chosen = pick?.imageinfo?.[0]?.thumburl || pick?.imageinfo?.[0]?.url || null;
+                if (chosen) usedUrls.add(chosen);
+                cache[key] = chosen;
+                setSrc(chosen);
             })
             .catch(() => {
                 if (active) {
-                    cache[query] = null;
+                    cache[key] = null;
                     setSrc(null);
                 }
             });
