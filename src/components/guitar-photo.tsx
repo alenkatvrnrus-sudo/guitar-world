@@ -1,123 +1,6 @@
 "use client";
 import React from "react";
-
-const COLORS: Record<string, [string, string]> = {
-    "Heritage Cherry": ["#7f1116", "#c81d25"],
-    "Heritage Cherry Sunburst": ["#4a0e0e", "#d97706"],
-    "Ebony": ["#18181b", "#3f3f46"],
-    "Black": ["#141416", "#2e2e34"],
-    "Vintage Black": ["#1c1917", "#44403c"],
-    "Gloss Black": ["#09090b", "#27272a"],
-    "Satin Black": ["#18181b", "#2e2e32"],
-    "Classic Black": ["#121214", "#38383d"],
-    "Translucent Ebony": ["#1f1d24", "#524d5e"],
-    "Translucent Black": ["#1c1d21", "#4b505c"],
-    "Weathered Black": ["#262423", "#57534e"],
-    "Transparent Black": ["#1b1c20", "#474a54"],
-    "See Thru Black": ["#1e1b24", "#4c445c"],
-    "Tobacco Burst": ["#261205", "#9a4e16"],
-    "Smokehouse Burst": ["#261c16", "#785a46"],
-    "Vintage Sunburst": ["#241106", "#d97706"],
-    "3-Color Sunburst": ["#241008", "#dc2626"],
-    "Antique Natural": ["#a36b36", "#deb078"],
-    "Natural": ["#b87d44", "#ecc492"],
-    "Olympic White": ["#dcdcd6", "#f8f8f5"],
-    "Snow White": ["#e2e8f0", "#ffffff"],
-    "Butterscotch Blonde": ["#c88a2e", "#f3c263"],
-    "Sonic Blue": ["#5d97bd", "#9bcbe8"],
-    "Cosmic Blue": ["#1e3a8a", "#3b82f6"],
-    "Prussian Blue": ["#172554", "#2563eb"],
-    "Faded Blue": ["#244c73", "#568cb0"],
-    "Competition Red": ["#991b1b", "#ef4444"],
-    "Dark Night": ["#0f172a", "#1d4ed8"],
-    "Seafoam Green": ["#4da693", "#8fd9c9"],
-    "Loch Ness Green": ["#14532d", "#22c55e"],
-    "Neon Yellow": ["#ca8a04", "#facc15"],
-    "Charcoal Burst": ["#1f2937", "#6b7280"],
-    "Black Cherry": ["#450a18", "#9f1239"],
-    "Orange Stain": ["#9a3412", "#f97316"],
-    "Satin Burgundy Mist": ["#701a45", "#be4b82"],
-    "Butterscotch": ["#c88a2e", "#eab354"],
-};
-
-const SHAPES: Record<string, { body: string; pg?: string; hole?: boolean }> = {
-    tele: {
-        body: "M 56 30 C 38 30, 38 126, 56 126 L 106 126 C 122 126, 130 112, 146 112 C 162 112, 166 96, 156 90 L 156 64 C 168 58, 168 42, 152 42 C 138 42, 134 50, 122 50 C 106 50, 98 30, 56 30 Z",
-        pg: "M 108 54 C 124 54, 134 45, 148 45 C 160 45, 160 58, 150 64 L 150 92 C 136 96, 120 94, 108 86 Z",
-    },
-    strat: {
-        body: "M 68 28 C 36 28, 34 128, 68 128 C 92 128, 102 108, 120 108 C 138 108, 150 122, 164 114 C 173 108, 168 92, 156 90 L 156 64 C 174 60, 184 42, 168 36 C 154 32, 142 48, 120 48 C 102 48, 92 28, 68 28 Z",
-        pg: "M 96 52 C 118 52, 142 38, 162 40 C 156 56, 154 66, 154 90 C 142 98, 120 104, 102 96 C 92 86, 90 64, 96 52 Z",
-    },
-    jaguar: {
-        body: "M 52 38 C 32 54, 38 134, 76 132 C 100 130, 108 112, 126 112 C 144 112, 154 124, 168 116 C 176 110, 170 94, 158 92 L 158 64 C 176 58, 184 36, 166 32 C 150 28, 138 46, 116 46 C 94 46, 74 22, 52 38 Z",
-        pg: "M 88 52 C 115 50, 145 36, 164 38 L 156 92 C 142 104, 112 108, 92 96 Z",
-    },
-    mustang: {
-        body: "M 62 34 C 36 42, 36 126, 72 126 C 96 126, 106 108, 124 108 C 142 108, 154 120, 166 112 C 174 106, 168 92, 156 90 L 156 64 C 172 58, 176 38, 160 34 C 144 30, 134 46, 114 46 C 96 46, 84 26, 62 34 Z",
-        pg: "M 98 52 L 154 44 L 154 92 L 104 98 Z",
-    },
-    lespaul: {
-        body: "M 74 24 C 38 24, 36 132, 74 132 C 100 132, 108 110, 126 110 C 144 110, 156 124, 168 114 C 176 106, 172 90, 160 88 L 160 62 C 168 56, 164 42, 152 44 C 140 46, 134 50, 122 50 C 104 50, 98 24, 74 24 Z",
-        pg: "M 110 92 L 154 92 L 150 108 L 114 106 Z",
-    },
-    es335: {
-        body: "M 74 20 C 36 20, 34 136, 74 136 C 102 136, 110 112, 128 112 C 146 112, 158 126, 170 114 C 178 106, 172 90, 160 88 L 160 68 C 172 66, 178 50, 170 42 C 158 30, 146 44, 128 44 C 110 44, 102 20, 74 20 Z",
-    },
-    sg: {
-        body: "M 68 28 C 36 28, 36 128, 68 128 C 94 128, 106 112, 126 112 C 146 112, 164 122, 176 110 C 166 102, 160 94, 156 88 L 156 68 C 160 62, 166 54, 176 46 C 164 34, 146 44, 126 44 C 106 44, 94 28, 68 28 Z",
-        pg: "M 104 52 L 154 48 L 154 108 L 104 104 Z",
-    },
-    explorer: {
-        body: "M 52 24 L 166 56 L 162 94 L 84 138 L 36 112 L 76 78 L 36 48 Z",
-        pg: "M 106 88 L 158 88 L 146 108 L 102 104 Z",
-    },
-    flyingv: {
-        body: "M 164 62 L 38 16 L 68 78 L 38 140 L 164 94 Z",
-        pg: "M 152 66 L 84 44 L 96 78 L 84 112 L 152 90 Z",
-    },
-    firebird: {
-        body: "M 46 32 L 156 54 L 166 94 L 94 134 L 42 114 L 68 78 L 36 52 Z",
-        pg: "M 104 88 L 156 88 L 148 106 L 102 104 Z",
-    },
-    jem: {
-        body: "M 66 26 C 36 26, 36 130, 66 130 C 92 130, 104 110, 122 110 C 142 110, 158 122, 174 112 C 166 102, 160 92, 156 88 L 156 66 C 168 60, 182 40, 168 34 C 154 28, 140 46, 120 46 C 102 46, 92 26, 66 26 Z",
-        pg: "M 96 52 C 118 52, 142 38, 162 40 L 154 92 C 140 102, 112 104, 98 94 Z",
-    },
-    ibanezx: {
-        body: "M 42 22 L 108 52 L 178 36 L 154 68 L 154 88 L 178 120 L 108 104 L 42 134 L 74 78 Z",
-    },
-    custom24: {
-        body: "M 70 26 C 36 26, 36 130, 70 130 C 96 130, 106 110, 124 110 C 142 110, 158 122, 172 112 C 166 102, 160 92, 156 88 L 156 66 C 168 60, 176 42, 162 36 C 148 30, 138 46, 120 46 C 102 46, 94 26, 70 26 Z",
-    },
-    acoustic: {
-        body: "M 72 22 C 36 22, 34 134, 72 134 C 98 134, 106 110, 124 110 C 142 110, 150 124, 168 124 C 188 124, 190 32, 168 32 C 150 32, 142 46, 124 46 C 106 46, 98 22, 72 22 Z",
-        hole: true,
-    },
-    bass: {
-        body: "M 66 28 C 36 28, 34 128, 66 128 C 92 128, 102 108, 120 108 C 138 108, 152 122, 166 114 C 175 108, 168 92, 156 90 L 156 66 C 178 62, 192 42, 174 36 C 158 32, 144 48, 120 48 C 102 48, 92 28, 66 28 Z",
-        pg: "M 98 52 C 120 50, 146 38, 164 40 L 154 92 C 140 102, 114 104, 100 94 Z",
-    },
-};
-
-function detectShape(brand: string, model: string, category?: string): string {
-    const full = `${brand} ${model}`.toLowerCase();
-    if (category === "Acoustic" || /j-45|hummingbird|fg800|214ce/.test(full)) return "acoustic";
-    if (category === "Bass" || /bass|thunderbird|stingray|sr series|trbx/.test(full)) return "bass";
-    if (/telecaster/.test(full)) return "tele";
-    if (/stratocaster|pacifica|pro-mod/.test(full)) return "strat";
-    if (/jaguar|jazzmaster/.test(full)) return "jaguar";
-    if (/mustang/.test(full)) return "mustang";
-    if (/es-335|electromatic/.test(full)) return "es335";
-    if (/les paul|eclipse|ec-1000/.test(full)) return "lespaul";
-    if (/\bsg\b/.test(full)) return "sg";
-    if (/explorer|\bml\b/.test(full)) return "explorer";
-    if (/flying v|king v|rhoads|arrow/.test(full)) return "flyingv";
-    if (/firebird|kelly/.test(full)) return "firebird";
-    if (/warrior/.test(full)) return "ibanezx";
-    if (/custom 24/.test(full)) return "custom24";
-    return "jem";
-}
+import { COLORS, SHAPES, detectShape } from "./guitar-data";
 
 export function GuitarPhoto({
                                 brand,
@@ -139,8 +22,12 @@ export function GuitarPhoto({
     const isLight = /white|blonde|natural|butterscotch|seafoam|sonic|yellow/i.test(finish || "");
     const pgFill = key === "jaguar" || key === "mustang" ? "#6b1d18" : isLight ? "#18181b" : "#f4f4f5";
     const isBass = key === "bass";
+    const isWarlock = key === "warlock";
 
     const h = React.createElement;
+    const neckStart = 156;
+    const neckLen = isBass ? 214 : 196;
+    const headStart = neckStart + neckLen;
 
     const children: React.ReactNode[] = [
         h(
@@ -157,20 +44,33 @@ export function GuitarPhoto({
             key: "body",
             d: spec.body,
             fill: `url(#${gid})`,
-            stroke: spec.hole ? "#e5c185" : "rgba(255,255,255,0.24)",
+            stroke: spec.hole ? "#e5c185" : "rgba(255,255,255,0.26)",
             strokeWidth: spec.hole ? "2" : "1.5",
         }),
     ];
 
-    if (spec.pg) {
+    if (isWarlock) {
         children.push(
             h("path", {
-                key: "pg",
-                d: spec.pg,
-                fill: pgFill,
-                opacity: "0.9",
-            })
+                key: "wl-fl1",
+                d: "M 34 47 L 82 20 C 96 42, 76 58, 64 78 C 76 98, 96 114, 82 136 L 34 109 L 66 90 L 66 66 Z",
+                fill: "#dc2626",
+                opacity: "0.75",
+            }),
+            h("path", {
+                key: "wl-fl2",
+                d: "M 118 56 L 166 50 L 146 66 L 146 90 L 166 106 L 118 100 C 128 86, 128 70, 118 56 Z",
+                fill: "#dc2626",
+                opacity: "0.68",
+            }),
+            h("circle", { key: "k1", cx: "82", cy: "110", r: "3.2", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.8" }),
+            h("circle", { key: "k2", cx: "102", cy: "116", r: "3.2", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.8" }),
+            h("circle", { key: "k3", cx: "120", cy: "106", r: "2.8", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.8" })
         );
+    }
+
+    if (spec.pg) {
+        children.push(h("path", { key: "pg", d: spec.pg, fill: pgFill, opacity: "0.9" }));
     }
 
     if (key === "es335") {
@@ -190,42 +90,134 @@ export function GuitarPhoto({
     children.push(
         h("rect", {
             key: "neck",
-            x: "156",
-            y: isBass ? "72" : "73",
-            width: isBass ? "214" : "196",
-            height: isBass ? "12" : "10",
-            rx: "2",
-            fill: "#3b2618",
-        }),
-        h("path", {
-            key: "head",
-            d: isBass ? "M 370 70 L 414 64 L 418 87 L 370 86 Z" : "M 352 71 L 396 64 L 400 88 L 352 86 Z",
-            fill: "#241710",
+            x: String(neckStart),
+            y: isBass ? "71" : "72",
+            width: String(neckLen),
+            height: isBass ? "14" : "12",
+            rx: "1.5",
+            fill: "#4a2e1b",
+            stroke: "#26160c",
+            strokeWidth: "0.8",
         })
     );
 
-    if (!spec.hole) {
+    const fretCount = isBass ? 20 : 24;
+    for (let i = 1; i <= fretCount; i++) {
+        const fx = (neckStart + (neckLen * i) / (fretCount + 1)).toFixed(1);
         children.push(
-            h("rect", { key: "br", x: "84", y: "59", width: "10", height: "38", rx: "2", fill: "#d4d4d8" }),
-            h("rect", { key: "p1", x: "110", y: "60", width: "11", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" }),
-            h("rect", { key: "p2", x: "136", y: "60", width: "11", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" })
+            h("line", {
+                key: "fr-" + i,
+                x1: fx,
+                y1: isBass ? "71.5" : "72.5",
+                x2: fx,
+                y2: isBass ? "84.5" : "83.5",
+                stroke: "rgba(228,228,231,0.55)",
+                strokeWidth: "0.75",
+            })
         );
     }
 
-    const endX = isBass ? "404" : "386";
-    [75, 78, 81].forEach((y, idx) => {
+    Array.of(3, 5, 7, 9, 12, 15, 17, 19, 21).forEach((fret) => {
+        const mx = (neckStart + (neckLen * (fret - 0.5)) / (fretCount + 1)).toFixed(1);
+        if (fret === 12) {
+            children.push(
+                h("circle", { key: "m12a", cx: mx, cy: "75.5", r: "1.3", fill: "#e4e4e7" }),
+                h("circle", { key: "m12b", cx: mx, cy: "80.5", r: "1.3", fill: "#e4e4e7" })
+            );
+        } else {
+            children.push(h("circle", { key: "m-" + fret, cx: mx, cy: "78", r: "1.4", fill: "#e4e4e7" }));
+        }
+    });
+
+    children.push(
+        h("rect", {
+            key: "nut",
+            x: String(headStart - 1),
+            y: isBass ? "71" : "72",
+            width: "2.5",
+            height: isBass ? "14" : "12",
+            fill: "#f4f4f5",
+        })
+    );
+
+    if (isWarlock) {
+        Array.of(10, 21, 32).forEach((offset, i) => {
+            const tx = headStart + offset;
+            children.push(
+                h("rect", { key: "wts-" + i, x: String(tx - 1), y: "59", width: "2", height: "7", fill: "#18181b" }),
+                h("ellipse", { key: "wtk-" + i, cx: String(tx), cy: "58", rx: "3.2", ry: "2", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.7" }),
+                h("rect", { key: "wbs-" + i, x: String(tx - 1), y: "90", width: "2", height: "7", fill: "#18181b" }),
+                h("ellipse", { key: "wbk-" + i, cx: String(tx), cy: "98", rx: "3.2", ry: "2", fill: "#09090b", stroke: "#71717a", strokeWidth: "0.7" })
+            );
+        });
+
         children.push(
-            h("line", {
-                key: `s-${idx}`,
-                x1: "88",
-                y1: String(y),
-                x2: endX,
-                y2: String(y),
-                stroke: "rgba(255,255,255,0.48)",
+            h("path", {
+                key: "head-widow",
+                d: `M ${headStart} 72 L ${headStart + 8} 61 L ${headStart + 18} 65 L ${headStart + 30} 63 L ${headStart + 44} 58 L ${headStart + 34} 71 C ${headStart + 28} 75, ${headStart + 28} 81, ${headStart + 34} 85 L ${headStart + 44} 98 L ${headStart + 30} 93 L ${headStart + 18} 91 L ${headStart + 8} 95 L ${headStart} 84 Z`,
+                fill: "#141416",
+                stroke: "#dc2626",
+                strokeWidth: "1.1",
+            }),
+            h("path", {
+                key: "truss",
+                d: `M ${headStart + 2} 75 L ${headStart + 13} 78 L ${headStart + 2} 81 Z`,
+                fill: "#27272a",
+            })
+        );
+    } else {
+        const tunerCount = isBass ? 4 : 6;
+        for (let i = 0; i < tunerCount; i++) {
+            const tx = headStart + 7 + i * (isBass ? 9 : 6.2);
+            const ty = 67 - i * 0.9;
+            children.push(
+                h("rect", { key: "ts-" + i, x: tx.toFixed(1), y: (ty - 4).toFixed(1), width: "1.8", height: "5", fill: "#d4d4d8" }),
+                h("ellipse", { key: "tk-" + i, cx: (tx + 0.9).toFixed(1), cy: (ty - 4.5).toFixed(1), rx: "2.6", ry: "1.7", fill: "#e4e4e7", stroke: "#52525b", strokeWidth: "0.6" })
+            );
+        }
+        children.push(
+            h("path", {
+                key: "head",
+                d: `M ${headStart} 71 L ${headStart + 44} 64 L ${headStart + 48} 88 L ${headStart} 85 Z`,
+                fill: "#241710",
+                stroke: "rgba(255,255,255,0.18)",
                 strokeWidth: "0.8",
             })
         );
-    });
+    }
+
+    if (!spec.hole) {
+        children.push(
+            h("rect", { key: "br", x: "83", y: "59", width: "9", height: "38", rx: "1.5", fill: isWarlock ? "#18181b" : "#d4d4d8", stroke: "#71717a", strokeWidth: "0.8" }),
+            h("rect", { key: "p1", x: "108", y: "60", width: "12", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" }),
+            h("rect", { key: "p2", x: "134", y: "60", width: "12", height: "36", rx: "2", fill: "#18181b", stroke: "#a1a1aa", strokeWidth: "1" })
+        );
+        for (let s = 0; s < 6; s++) {
+            const py = (64 + s * 5.6).toFixed(1);
+            children.push(
+                h("circle", { key: "pa-" + s, cx: "112", cy: py, r: "1", fill: "#d4d4d8" }),
+                h("circle", { key: "pb-" + s, cx: "116", cy: py, r: "1", fill: "#d4d4d8" }),
+                h("circle", { key: "pc-" + s, cx: "138", cy: py, r: "1", fill: "#d4d4d8" }),
+                h("circle", { key: "pd-" + s, cx: "142", cy: py, r: "1", fill: "#d4d4d8" })
+            );
+        }
+    }
+
+    const stringCount = isBass ? 4 : 6;
+    for (let s = 0; s < stringCount; s++) {
+        const sy = ((isBass ? 73.5 : 73.2) + s * (isBass ? 3 : 1.9)).toFixed(1);
+        const endX = (isWarlock ? headStart + 10 + (s % 3) * 11 : headStart + 7 + s * (isBass ? 9 : 6.2)).toFixed(1);
+        const endY = (isWarlock ? (s < 3 ? 63 : 93) : 67 - s * 0.9).toFixed(1);
+        children.push(
+            h("polyline", {
+                key: "str-" + s,
+                points: `87,${sy} ${headStart},${sy} ${endX},${endY}`,
+                fill: "none",
+                stroke: "rgba(244,244,245,0.62)",
+                strokeWidth: s < 3 ? "0.85" : "0.6",
+            })
+        );
+    }
 
     return h(
         "div",
