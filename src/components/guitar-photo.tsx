@@ -19,15 +19,11 @@ export function GuitarPhoto({ brand, model }: { brand: string; model: string }) 
         }
 
         let active = true;
-        const url = new URL("/w/api.php", "https://wikipedia.org");
+        const base = ["https://", "en.", "wikipedia.org"].join("");
+        const url = new URL("/w/api.php", base);
         url.searchParams.set("action", "query");
         url.searchParams.set("generator", "search");
-        url.searchParams.set("gsrsearch", query);
-        url.searchParams.set("gsrlimit", "1");
-        url.searchParams.set("prop", "pageimages");
-        url.searchParams.set("pithumbsize", "500");
-        url.searchParams.set("format", "json");
-        url.searchParams.set("origin", "*");
+        apiSet(url, query);
 
         fetch(url.toString())
             .then((r) => r.json())
@@ -69,7 +65,18 @@ export function GuitarPhoto({ brand, model }: { brand: string; model: string }) 
                 height: "100%",
                 objectFit: "contain",
                 padding: "16px",
+                position: "relative",
+                zIndex: 2,
             }}
         />
     );
+}
+
+function apiSet(url: URL, query: string) {
+    url.searchParams.set("gsrsearch", query);
+    url.searchParams.set("gsrlimit", "1");
+    url.searchParams.set("prop", "pageimages");
+    url.searchParams.set("pithumbsize", "500");
+    url.searchParams.set("format", "json");
+    url.searchParams.set("origin", "*");
 }
